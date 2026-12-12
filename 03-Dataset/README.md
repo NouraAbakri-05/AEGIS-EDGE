@@ -8,7 +8,9 @@ Historical solar and meteorological inputs were transformed to a nominal 6 V / 2
 
 **Expected file:** `AEGIS_EDGE_TinyML_Dataset.zip` (about 150 MiB compressed).
 
-The ZIP is currently **not uploaded to GitHub**. GitHub's ordinary file upload rejects files exceeding 100 MB. Download availability is pending upload as a GitHub Release asset or a team-accessible drive link.
+**[Download the published ZIP](https://github.com/NouraAbakri-05/AEGIS-EDGE/releases/download/dataset-v1.0/AEGIS_EDGE_TinyML_Dataset.zip)**.
+
+SHA-256: `5351a7c032ce97b1820fb06a61b88a983e6ceced438d34acf1c1c50fc4d40b3c` (reported by GitHub).
 
 Once downloaded, extract the archive and find:
 
@@ -32,6 +34,3 @@ AEGIS_EDGE_TinyML_Dataset/
 
 **Important limitations:** two training features (`load_voltage` and `led1_state`) are constant. Critical battery conditions are inadequately represented in the main training set and need separate scenario testing. Do not describe the generated points as 2.4 million separate physical measurements.
 
-## Next step for the dataset maintainer
-
-Upload the ZIP under a GitHub Release (or provide a shared Drive URL), then replace this paragraph with the actual tested download link and file checksum.
