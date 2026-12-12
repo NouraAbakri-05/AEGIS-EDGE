@@ -4,7 +4,7 @@
 
 ## Start here
 
-1. Get `AEGIS_EDGE_TinyML_Dataset.zip` from the project maintainer (external upload pending).
+1. [Download AEGIS_EDGE_TinyML_Dataset.zip](https://github.com/NouraAbakri-05/AEGIS-EDGE/releases/download/dataset-v1.0/AEGIS_EDGE_TinyML_Dataset.zip).
 2. Unzip and read `README.md`, `metadata.json`, `split_summary.csv`.
 3. Load `tinyml_arrays.npz`: `X_train`, `X_val`, `X_test`, `y_train`, `y_val`, `y_test`. Inputs in NPZ are **already normalized**; targets are in Wh.
 4. Train with train only; use validation for early stopping and model selection; test once for final reporting.
