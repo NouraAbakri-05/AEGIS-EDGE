@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+config.h
+
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+.venv/
+
+# Local configuration and runtime artifacts
+config.h
+*.bak
+*.sqlite*
+*.db*

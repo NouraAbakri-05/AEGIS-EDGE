@@ -1,77 +1,70 @@
 # AEGIS-EDGE
-### Intelligent Solar Microgrid · IoT · Edge AI · Predictive Energy Management
+**Autonomous Energy Grid Intelligence System with Edge AI**
 
-AEGIS-EDGE is a Master 2 embedded-IoT project exploring predictive energy management for a small solar microgrid. It combines an ESP32 network, MQTT messaging, a battery-energy forecasting model (TinyML), a rule-based safety controller, and relay-controlled loads.
+An ESP32-based solar microgrid prototype combining embedded sensing, local machine learning, MQTT communication and energy-aware load management. Developed as a team project in the Master IISE programme, Faculty of Sciences, Ibn Zohr University, Agadir (2026–2027).
 
-> **Project status:** development and integration in progress. The energy datasets currently prepared for model training are **simulated**, using historical solar/weather inputs and component-level assumptions; they are **not direct readings from the physical prototype**.
-
-## System at a glance
-
-```text
-Historical solar/weather data ──> Energy simulation ──> Training dataset
-                                                          │
-                                                          ▼
-                                                    MLP → TFLite
-                                                          │
-                                                          ▼
-Energy source / acquisition → ESP32 Node1 → MQTT → ESP32 Node2
-                                        measurements    Forecast + safety logic
-                                                            │
-                                                            ▼
-                                          MQTT commands → ESP32 Node3
-                                                            │
-                                                       Relays / LEDs
-                                                            │
-                                                   Streamlit + SQLite
+## Architecture
+```mermaid
+flowchart LR
+  A[Battery and solar INA226] --> N1[ESP32 Node 1: acquisition]
+  N1 -->|MQTT telemetry| N2[ESP32 Node 2: TinyML and energy manager]
+  N2 -->|MQTT decision| N3[ESP32 Node 3: actuator control]
+  N3 -->|MQTT logical feedback| N1
+  N3 -->|MQTT logical feedback| N2
+  N1 --> D[Streamlit dashboard and SQLite]
+  N2 --> D
+  N3 --> D
 ```
 
-**Hardware design (under test):** 6 V / 2 W PV panel; 1S 3.7 V / 3,200 mAh Li-ion battery; CN3791 charging module, BMS 1S, MT3608 and XL6009 converters; two LED loads; INA226 measurement modules; three ESP32 boards; relay-based source and load controls. The electrical integration and protections require validation before physical operation.
+## Features
+- Two INA226 interfaces; battery SoC estimated by OCV and coulomb counting.
+- Local decision-tree inference forecasting energy state 15 minutes ahead.
+- Solar-first energy management, load prioritisation, hysteresis and safe-state logic.
+- MQTT telemetry every 10 seconds and actuator feedback every 5 seconds.
+- Python/Streamlit monitoring with SQLite persistence.
 
-## Repository map
+## TinyML results
+The classifier uses five inputs: solar power, SoC, battery voltage, battery current and load power. It predicts NORMAL, LOW or CRITICAL. Training and evaluation use **simulated energy data**, not physical prototype measurements.
 
+| Metric | Value |
+|---|---:|
+| Dataset rows | 320,120 |
+| Test samples | 34,450 |
+| Test accuracy | 99.33% |
+| Test macro F1 | 99.27% |
+| Tree depth / leaves | 5 / 24 |
+
+The exported C++ model and evaluation artifacts are included in `04-TinyML/`. These results do not establish real-world predictive accuracy.
+
+## Repository layout
 | Directory | Purpose |
 |---|---|
-| `01-Hardware/` | Electrical diagrams, bills of materials and hardware tests |
-| `02-Node1-Acquisition/` | Sensor acquisition and simulated-input adapter |
-| `03-Dataset/` | Data-generation documentation, metadata and dataset access |
-| `04-TinyML/` | Training, evaluation, TFLite export and Node2 integration |
-| `05-Node2-Energy-Manager/` | Forecast inference, decision rules, safety fallbacks |
-| `06-Node3-Control/` | Relay/LED control and acknowledgment |
-| `07-MQTT/` | Topic and payload contracts |
-| `08-Dashboard/` | Streamlit dashboard and SQLite logging |
-| `09-Integration-Tests/` | Reproducible test scenarios and integration evidence |
-| `10-Demonstration/` | Demo instructions and genuine test recordings |
-| `11-Documentation/` | Report, presentation and architecture specifications |
+| `00-Common` | Shared parameters |
+| `01-Hardware` | Hardware documentation |
+| `02-Node1-Acquisition` | Sensor acquisition and SoC |
+| `03-Dataset`, `04-TinyML` | Dataset, training, evaluation and model |
+| `05-Node2-Energy-Manager` | Inference and decision logic |
+| `06-Node3-Control` | Actuator control and feedback |
+| `07-MQTT` | Messaging contract |
+| `08-Dashboard` | Monitoring application |
+| `09-Integration-Tests` | Integration guidance |
+| `10-Demonstration`, `11-Documentation` | Historical demonstration and documentation |
 
-## Dataset v1.0 — prepared for TinyML
+## Getting started
+1. Install Arduino IDE, ESP32 board support, PubSubClient and ArduinoJson. Install Mosquitto and Python.
+2. In each of the three sketch directories, copy `config.example.h` to `config.h` and enter local Wi-Fi and broker settings. Never commit these files.
+3. With the power circuit disconnected, verify I2C addresses, shunt values and sensor readings. Upload the sketches and use the serial monitor at 115200 baud.
+4. Start Mosquitto. From `08-Dashboard`, install dependencies and launch the collector and dashboard in separate terminals:
+```sh
+python -m pip install -r requirements.txt
+python -u mqtt_collector.py
+# In a second terminal:
+python -m streamlit run dashboard.py
+```
+Open http://localhost:8501.
 
-- **2,413,639** supervised observations from **79** time sequences.
-- **Train:** 1,686,587 · **Validation:** 371,719 · **Test:** 355,333.
-- **Sampling:** 10 s · **History:** 5 min · **Forecast horizon:** 15 min.
-- **Inputs:** 14 features · **Target:** usable battery energy at +15 min, in Wh.
-- Battery model: nominal **3.7 V / 3.2 Ah**; usable-energy maximum in the simulation: **10.656 Wh** (10% minimum SoC).
-- Split by chronological, nonoverlapping sequences; StandardScaler fitted on training only.
-- Physical-model baseline on test data: **MAE 0.004349 Wh; RMSE 0.011412 Wh; R² 0.999973**. This baseline is evaluated on data generated by related equations, so it does **not** validate real-world accuracy.
+## Commissioning status and limitations
+This release defaults to real acquisition; simulation is disabled and simulated telemetry is rejected. Physical outputs remain locked (`HARDWARE_OUTPUTS_ENABLED 0`). Logical feedback is not physical verification. SoC and load power are estimates. Automatic solar switching remains inhibited without valid available-power information. The standard XL6009 boost module cannot step 6 V down to 5 V; a suitable buck-boost is required. Verify wiring, current polarity, sensor calibration and power-stage safety before enabling outputs. See [REAL_ACQUISITION.md](REAL_ACQUISITION.md). Arduino compilation and independent physical validation were not performed during packaging. Older subsystem documents may describe earlier designs; this README and commissioning guide take precedence.
 
-**[Download Dataset v1.0](https://github.com/NouraAbakri-05/AEGIS-EDGE/releases/download/dataset-v1.0/AEGIS_EDGE_TinyML_Dataset.zip)** (149.92 MiB). See [dataset documentation](03-Dataset/README.md) and [training handoff](04-TinyML/TRAINING_GUIDE.md).
-
-## Current milestones
-
-- [x] Solar-to-prototype energy modelling
-- [x] Synthetic battery/load/relay scenarios and stress tests
-- [x] Dataset preparation, chronological splits and baseline evaluation
-- [x] Publish dataset ZIP for teammates
-- [ ] Train and evaluate TinyML model
-- [ ] Implement closed-loop real-time energy simulation
-- [ ] Integrate Node1, Node2, Node3 and MQTT
-- [ ] Validate relay/LED actuation and electrical safety
-- [ ] Integrate dashboard and SQLite
-- [ ] Validate the complete system and document results
-
-## Team workflow
-
-Create one feature branch per workstream; commit source code, test reports and configuration examples, not secrets or large raw archives. Use pull requests for integration into `main`. The training contributor should start with [the TinyML training guide](04-TinyML/TRAINING_GUIDE.md).
-
-## Academic note
-
-Synthetic-energy replay can validate the logic and communication pipeline but does not substitute for calibration and experimental validation of hardware sensing and power management. Measurement provenance must remain identifiable in saved datasets, logs and reported results.
+## Credits and reuse
+Academic team project, Master IISE, supervised by Pr. Amine Rghioui. Confirm team attribution and permission to redistribute datasets and project materials before public release. No open-source license is granted by this package.

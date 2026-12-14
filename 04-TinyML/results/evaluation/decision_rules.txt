@@ -1,0 +1,70 @@
+|--- battery_voltage <= 3.549356
+|   |--- battery_voltage <= 3.449996
+|   |   |--- solar_power <= 1.416375
+|   |   |   |--- solar_power <= 0.763791
+|   |   |   |   |--- solar_power <= 0.100313
+|   |   |   |   |   |--- class: 2
+|   |   |   |   |--- solar_power >  0.100313
+|   |   |   |   |   |--- class: 2
+|   |   |   |--- solar_power >  0.763791
+|   |   |   |   |--- battery_voltage <= 3.421314
+|   |   |   |   |   |--- class: 2
+|   |   |   |   |--- battery_voltage >  3.421314
+|   |   |   |   |   |--- class: 1
+|   |   |--- solar_power >  1.416375
+|   |   |   |--- solar_power <= 1.427348
+|   |   |   |   |--- soc <= 8.405085
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- soc >  8.405085
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- solar_power >  1.427348
+|   |   |   |   |--- class: 1
+|   |--- battery_voltage >  3.449996
+|   |   |--- battery_voltage <= 3.548228
+|   |   |   |--- soc <= 9.966754
+|   |   |   |   |--- solar_power <= 0.353694
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- solar_power >  0.353694
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- soc >  9.966754
+|   |   |   |   |--- battery_voltage <= 3.545994
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- battery_voltage >  3.545994
+|   |   |   |   |   |--- class: 1
+|   |   |--- battery_voltage >  3.548228
+|   |   |   |--- soc <= 20.037419
+|   |   |   |   |--- solar_power <= 0.523548
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- solar_power >  0.523548
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- soc >  20.037419
+|   |   |   |   |--- battery_voltage <= 3.548506
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- battery_voltage >  3.548506
+|   |   |   |   |   |--- class: 1
+|--- battery_voltage >  3.549356
+|   |--- soc <= 17.657100
+|   |   |--- class: 1
+|   |--- soc >  17.657100
+|   |   |--- battery_voltage <= 3.551847
+|   |   |   |--- soc <= 19.995889
+|   |   |   |   |--- battery_voltage <= 3.550654
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- battery_voltage >  3.550654
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- soc >  19.995889
+|   |   |   |   |--- soc <= 20.112129
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- soc >  20.112129
+|   |   |   |   |   |--- class: 0
+|   |   |--- battery_voltage >  3.551847
+|   |   |   |--- battery_voltage <= 3.553142
+|   |   |   |   |--- soc <= 19.979540
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- soc >  19.979540
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- battery_voltage >  3.553142
+|   |   |   |   |--- soc <= 19.615387
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- soc >  19.615387
+|   |   |   |   |   |--- class: 0
